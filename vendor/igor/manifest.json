@@ -1,0 +1,18 @@
+{
+  "schema": "memory-manager.igor-runtime/1",
+  "igor_revision": "62bba1a3819bdd4007d040219eb2041b15bdc081",
+  "protocol_major": "igor.rpc/1",
+  "schema_digest": "d23b8fba87ac87f7dbca6a05cecf7f211251ab9938087445a76d1527f35a47dd",
+  "corpus_digest": "219774f1f63351039b32657e518a22e5c1a17d98913027b5ca6a8ceb068baa0f",
+  "files": {
+    "protocol-corpus/rpc/v1/manifest.json": "62d72910f4a5f5d122c2e83af70d1c0d0b73fc1d4d26914c413c08b66f5be8ab",
+    "protocol-corpus/rpc/v1/schemas/fixture.schema.json": "4007bb82f17c35952fde504e16a87df5812c67612307d48e05700484a895cee1",
+    "protocol-corpus/rpc/v1/schemas/protocol.schema.json": "e6384092e6279121a6ede1b4b7af0621f1e2b1ecf4c9cbab6f297ce9a0b5adbd",
+    "protocol-corpus/rpc/v1/fixtures/conformance.json": "f688490d978cd956b48e0145e17c83e339c7414819ce90a8e74c9d5a429b2bc0"
+  },
+  "bundle": {
+    "source_path": "dist/igor.mjs",
+    "state": "ready",
+    "sha256": "ee6d74cf5e9e9afaf716434311cc455fd30609f54401fabde8649e4c06298e02"
+  }
+}

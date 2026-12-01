@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://igor.local/schema/rpc/v1/fixture.schema.json",
+  "title": "Igor RPC v1 conformance fixture collection",
+  "type": "object",
+  "required": ["schema", "protocol_major", "cases"],
+  "properties": {
+    "schema": { "const": "igor.rpc-fixtures/1" },
+    "protocol_major": { "const": "igor.rpc/1" },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "input", "expect"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]+$" },
+          "category": {
+            "enum": ["happy", "edge", "failure", "integration"]
+          },
+          "input": {},
+          "expect": { "type": "object" },
+          "secret_sentinels": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

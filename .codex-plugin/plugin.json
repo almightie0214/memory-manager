@@ -1,0 +1,25 @@
+{
+  "name": "self-improvement-memory",
+  "version": "0.1.0",
+  "description": "Automatic local agent memory with Ollama RAG, Codex lifecycle hooks, Obsidian notes, and Graphify export.",
+  "author": {
+    "name": "Local"
+  },
+  "license": "MIT",
+  "keywords": ["memory", "mcp", "ollama", "rag", "hooks", "obsidian", "graphify"],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Self Improvement Memory",
+    "shortDescription": "Automatic local memory for Codex and MCP agents.",
+    "longDescription": "Records Codex lifecycle events, stores durable memories with local Ollama embeddings, recalls relevant context, and exports Obsidian notes plus Graphify graph data.",
+    "developerName": "Local",
+    "category": "Productivity",
+    "capabilities": ["MCP", "Hooks", "Local Storage"],
+    "defaultPrompt": [
+      "Show my recent agent memories.",
+      "Recall relevant lessons for this task.",
+      "Summarize memory stats."
+    ],
+    "brandColor": "#2563EB"
+  }
+}

@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://igor.local/schema/rpc/v1/protocol.schema.json",
+  "title": "Igor RPC v1 wire contract",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/response" },
+    { "$ref": "#/$defs/error_response" },
+    { "$ref": "#/$defs/event_notification" }
+  ],
+  "$defs": {
+    "id": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "integer" }
+      ]
+    },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "request_base": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "method", "params"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/id" },
+        "method": { "type": "string" },
+        "params": { "type": "object" }
+      }
+    },
+    "initialize_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "initialize" },
+            "params": {
+              "type": "object",
+              "required": ["protocol_major", "schema_digest", "capabilities"],
+              "properties": {
+                "protocol_major": { "const": "igor.rpc/1" },
+                "schema_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "capabilities": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "selector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "account_id"],
+          "properties": {
+            "kind": { "const": "account_id" },
+            "account_id": { "$ref": "#/$defs/non_empty_string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "provider", "principal"],
+          "properties": {
+            "kind": { "const": "provider_principal" },
+            "provider": { "$ref": "#/$defs/non_empty_string" },
+            "principal": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      ]
+    },
+    "account_list_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "account.list" },
+            "params": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "account_login_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "account.login" },
+            "params": {
+              "type": "object",
+              "required": ["provider", "label"],
+              "properties": {
+                "provider": { "$ref": "#/$defs/non_empty_string" },
+                "label": { "$ref": "#/$defs/non_empty_string" },
+                "login_method": { "$ref": "#/$defs/non_empty_string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "account_interact_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "account.interact" },
+            "params": {
+              "type": "object",
+              "required": ["interaction_id", "outcome"],
+              "properties": {
+                "interaction_id": { "$ref": "#/$defs/non_empty_string" },
+                "outcome": { "enum": ["submit", "cancel"] },
+                "value": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "account_logout_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "account.logout" },
+            "params": {
+              "type": "object",
+              "required": ["account_id"],
+              "properties": {
+                "account_id": { "$ref": "#/$defs/non_empty_string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "account_label_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "account.label" },
+            "params": {
+              "type": "object",
+              "required": ["account_id", "label"],
+              "properties": {
+                "account_id": { "$ref": "#/$defs/non_empty_string" },
+                "label": { "$ref": "#/$defs/non_empty_string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "account_usage_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "account.usage" },
+            "params": {
+              "type": "object",
+              "required": ["account_id"],
+              "properties": {
+                "account_id": { "$ref": "#/$defs/non_empty_string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "catalog_get_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "catalog.get" },
+            "params": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "session_list_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "session.list" },
+            "params": {
+              "type": "object",
+              "properties": {
+                "selector": { "$ref": "#/$defs/selector" }
+              },
+              "not": {
+                "anyOf": [
+                  { "required": ["cursor"] },
+                  { "required": ["limit"] },
+                  { "required": ["page"] }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "invocation": {
+      "type": "object",
+      "required": ["revision", "caller_authority"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 1 },
+        "caller_authority": { "$ref": "#/$defs/non_empty_string" },
+        "model": { "type": "string" },
+        "reasoning": { "type": "string" },
+        "service_tier": { "type": "string" },
+        "read_only": { "type": "boolean" },
+        "max_steps": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "run_start_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "run.start" },
+            "params": {
+              "type": "object",
+              "required": ["account_id", "workspace", "invocation", "input"],
+              "properties": {
+                "account_id": { "$ref": "#/$defs/non_empty_string" },
+                "workspace": { "$ref": "#/$defs/non_empty_string" },
+                "invocation": { "$ref": "#/$defs/invocation" },
+                "input": { "type": "string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "run_input_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "run.input" },
+            "params": {
+              "type": "object",
+              "required": ["account_id", "workspace", "invocation", "input"],
+              "properties": {
+                "account_id": { "$ref": "#/$defs/non_empty_string" },
+                "workspace": { "$ref": "#/$defs/non_empty_string" },
+                "invocation": { "$ref": "#/$defs/invocation" },
+                "input": { "type": "string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "run_cancel_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "run.cancel" },
+            "params": {
+              "type": "object",
+              "required": ["request_id"],
+              "properties": {
+                "request_id": { "$ref": "#/$defs/id" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "run_resume_request": {
+      "allOf": [
+        { "$ref": "#/$defs/request_base" },
+        {
+          "properties": {
+            "method": { "const": "run.resume" },
+            "params": {
+              "type": "object",
+              "required": ["session_id", "account_id", "workspace", "invocation"],
+              "properties": {
+                "session_id": { "$ref": "#/$defs/non_empty_string" },
+                "account_id": { "$ref": "#/$defs/non_empty_string" },
+                "workspace": { "$ref": "#/$defs/non_empty_string" },
+                "invocation": { "$ref": "#/$defs/invocation" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "request": {
+      "oneOf": [
+        { "$ref": "#/$defs/initialize_request" },
+        { "$ref": "#/$defs/account_list_request" },
+        { "$ref": "#/$defs/account_login_request" },
+        { "$ref": "#/$defs/account_interact_request" },
+        { "$ref": "#/$defs/account_logout_request" },
+        { "$ref": "#/$defs/account_label_request" },
+        { "$ref": "#/$defs/account_usage_request" },
+        { "$ref": "#/$defs/catalog_get_request" },
+        { "$ref": "#/$defs/session_list_request" },
+        { "$ref": "#/$defs/run_start_request" },
+        { "$ref": "#/$defs/run_input_request" },
+        { "$ref": "#/$defs/run_cancel_request" },
+        { "$ref": "#/$defs/run_resume_request" }
+      ]
+    },
+    "view_state": {
+      "enum": ["loading", "refreshing", "empty", "ready", "stale", "partial", "unavailable"]
+    },
+    "account": {
+      "type": "object",
+      "required": ["account_id", "provider", "label", "principal"],
+      "properties": {
+        "account_id": { "$ref": "#/$defs/non_empty_string" },
+        "provider": { "$ref": "#/$defs/non_empty_string" },
+        "label": { "$ref": "#/$defs/non_empty_string" },
+        "principal": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "not": {
+        "anyOf": [
+          { "required": ["credential"] },
+          { "required": ["access_token"] },
+          { "required": ["refresh_token"] },
+          { "required": ["api_key"] }
+        ]
+      }
+    },
+    "account_list_result": {
+      "type": "object",
+      "required": ["state", "data"],
+      "properties": {
+        "state": { "$ref": "#/$defs/view_state" },
+        "data": { "type": "array", "items": { "$ref": "#/$defs/account" } }
+      }
+    },
+    "account_result": {
+      "type": "object",
+      "required": ["state", "data"],
+      "properties": {
+        "state": { "$ref": "#/$defs/view_state" },
+        "data": {
+          "oneOf": [
+            { "$ref": "#/$defs/account" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "logout_result": {
+      "type": "object",
+      "required": ["state", "data"],
+      "properties": {
+        "state": { "$ref": "#/$defs/view_state" },
+        "data": {
+          "type": "object",
+          "required": ["deleted_account_id"],
+          "properties": {
+            "deleted_account_id": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      }
+    },
+    "usage_result": {
+      "type": "object",
+      "required": ["state", "data"],
+      "properties": {
+        "state": { "$ref": "#/$defs/view_state" },
+        "data": {
+          "type": "object",
+          "required": ["current", "history", "subscription"],
+          "properties": {
+            "current": {
+              "oneOf": [
+                { "type": "object" },
+                { "type": "null" }
+              ]
+            },
+            "history": { "type": "array", "items": { "type": "object" } },
+            "subscription": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["remainder", "reset_at"],
+                  "properties": {
+                    "remainder": { "type": "number", "minimum": 0 },
+                    "reset_at": { "type": "string", "format": "date-time" }
+                  }
+                },
+                { "type": "null" }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "catalog_result": {
+      "type": "object",
+      "required": ["state", "data"],
+      "properties": {
+        "state": { "$ref": "#/$defs/view_state" },
+        "data": {
+          "type": "object",
+          "required": ["providers", "models"],
+          "properties": {
+            "providers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["provider", "login_methods"],
+                "properties": {
+                  "provider": { "$ref": "#/$defs/non_empty_string" },
+                  "login_methods": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "label", "available"],
+                      "properties": {
+                        "id": { "$ref": "#/$defs/non_empty_string" },
+                        "label": { "$ref": "#/$defs/non_empty_string" },
+                        "available": { "type": "boolean" }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "models": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      }
+    },
+    "session_list_result": {
+      "type": "object",
+      "required": ["state", "data"],
+      "properties": {
+        "state": { "$ref": "#/$defs/view_state" },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["session_id", "updated_at", "principal_use"],
+            "properties": {
+              "session_id": { "$ref": "#/$defs/non_empty_string" },
+              "updated_at": { "type": "string", "format": "date-time" },
+              "principal_use": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["provider", "principal", "first_use", "last_use", "turn_count"],
+                    "properties": {
+                      "provider": { "$ref": "#/$defs/non_empty_string" },
+                      "principal": { "$ref": "#/$defs/non_empty_string" },
+                      "first_use": { "type": "string", "format": "date-time" },
+                      "last_use": { "type": "string", "format": "date-time" },
+                      "turn_count": { "type": "integer", "minimum": 1 }
+                    }
+                  },
+                  { "type": "null" }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          { "required": ["cursor"] },
+          { "required": ["next_cursor"] },
+          { "required": ["has_more"] }
+        ]
+      }
+    },
+    "cancel_result": {
+      "type": "object",
+      "required": ["state", "data"],
+      "properties": {
+        "state": { "$ref": "#/$defs/view_state" },
+        "data": {
+          "type": "object",
+          "required": ["cancelled"],
+          "properties": { "cancelled": { "type": "boolean" } }
+        }
+      }
+    },
+    "initialize_result": {
+      "type": "object",
+      "required": ["protocol_major", "schema_digest", "capabilities", "limits"],
+      "properties": {
+        "protocol_major": { "const": "igor.rpc/1" },
+        "schema_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limits": {
+          "type": "object",
+          "required": [
+            "unfinished_frame_backstop_bytes",
+            "unfinished_frame_backstop_negotiated",
+            "session_list_pagination"
+          ],
+          "properties": {
+            "unfinished_frame_backstop_bytes": { "type": "integer", "minimum": 1 },
+            "unfinished_frame_backstop_negotiated": { "const": false },
+            "session_list_pagination": { "const": "unsupported" }
+          }
+        }
+      }
+    },
+    "terminal_run_result": {
+      "type": "object",
+      "required": ["session_id", "outcome"],
+      "properties": {
+        "session_id": { "$ref": "#/$defs/non_empty_string" },
+        "outcome": { "enum": ["completed", "cancelled", "max_steps", "failed"] },
+        "stop_reason": { "type": "string", "minLength": 1 },
+        "output": { "type": "string" },
+        "usage": { "type": "object" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "result"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/id" },
+        "result": {
+          "oneOf": [
+            { "$ref": "#/$defs/initialize_result" },
+            { "$ref": "#/$defs/account_list_result" },
+            { "$ref": "#/$defs/account_result" },
+            { "$ref": "#/$defs/logout_result" },
+            { "$ref": "#/$defs/usage_result" },
+            { "$ref": "#/$defs/catalog_result" },
+            { "$ref": "#/$defs/session_list_result" },
+            { "$ref": "#/$defs/cancel_result" },
+            { "$ref": "#/$defs/terminal_run_result" }
+          ]
+        }
+      },
+      "not": { "required": ["error"] }
+    },
+    "error_response": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "error"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": {
+          "oneOf": [
+            { "$ref": "#/$defs/id" },
+            { "type": "null" }
+          ]
+        },
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "data"],
+          "properties": {
+            "code": { "type": "integer" },
+            "message": { "type": "string" },
+            "data": {
+              "type": "object",
+              "required": ["code", "retryable"],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "RPC_PARSE_ERROR",
+                    "RPC_INVALID_REQUEST",
+                    "RPC_UNKNOWN_METHOD",
+                    "RPC_INVALID_PARAMS",
+                    "RPC_INTERNAL",
+                    "RPC_NOT_INITIALIZED",
+                    "RPC_ALREADY_INITIALIZED",
+                    "RPC_INCOMPATIBLE_PROTOCOL",
+                    "RPC_INCOMPATIBLE_SCHEMA",
+                    "RPC_MISSING_CAPABILITY",
+                    "RPC_DUPLICATE_REQUEST_ID",
+                    "RPC_UNKNOWN_ENUM",
+                    "RPC_SESSION_TOPOLOGY",
+                    "RPC_INTERACTION_CONSUMED",
+                    "RPC_CANCELLED",
+                    "RPC_TRANSPORT_TERMINATED",
+                    "RPC_MALFORMED_FRAME",
+                    "RPC_BATCH_UNSUPPORTED",
+                    "RPC_UNFINISHED_FRAME",
+                    "RPC_UNFINISHED_FRAME_BACKSTOP",
+                    "RPC_ACCOUNT_NOT_FOUND",
+                    "RPC_ACCOUNT_LABEL_CONFLICT",
+                    "RPC_LOGIN_UNAVAILABLE",
+                    "RPC_LOGIN_FAILED",
+                    "RPC_PRINCIPAL_VERIFICATION_FAILED",
+                    "RPC_STALE_ACCOUNT_GENERATION",
+                    "RPC_ACCOUNT_IN_USE_CONFIRMATION_REQUIRED",
+                    "RPC_SESSION_NOT_FOUND",
+                    "RPC_RUN_ADMISSION_DENIED",
+                    "RPC_RUN_VALIDATION",
+                    "RPC_USAGE_UNAVAILABLE"
+                  ]
+                },
+                "retryable": { "type": "boolean" },
+                "details": {}
+              }
+            }
+          }
+        }
+      },
+      "not": { "required": ["result"] }
+    },
+    "event_notification": {
+      "type": "object",
+      "required": ["jsonrpc", "method", "params"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "method": { "const": "igor.event" },
+        "params": {
+          "type": "object",
+          "required": ["request_id", "sequence", "event"],
+          "properties": {
+            "request_id": { "$ref": "#/$defs/id" },
+            "sequence": { "type": "integer", "minimum": 1 },
+            "event": {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": {
+                  "enum": ["progress", "output", "usage", "route_receipt", "semantic", "interaction"]
+                },
+                "interaction_id": { "type": "string", "minLength": 1 },
+                "event": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

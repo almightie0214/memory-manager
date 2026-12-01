@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard-new",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["dist/dashboard.js"],
+      "env": { "SELF_IMPROVE_DASHBOARD_PORT": "4860" },
+      "port": 4860
+    }
+  ]
+}

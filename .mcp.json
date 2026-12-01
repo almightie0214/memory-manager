@@ -1,0 +1,20 @@
+{
+  "//": "Repo-relative reference config so any clone tests its own current build. Run `npm run build` first. The installer bakes an absolute plugin-dir path + your real env into ~/plugins/self-improvement-memory/.mcp.json; edit this only for a manual non-Codex harness. See README > MCP Client Config.",
+  "mcpServers": {
+    "self-improvement-memory": {
+      "command": "node",
+      "args": [
+        "./dist/index.js"
+      ],
+      "env": {
+        "OLLAMA_HOST": "http://localhost:11434",
+        "OLLAMA_EMBED_MODEL": "nomic-embed-text",
+        "SELF_IMPROVE_HOOK_MODE": "smart",
+        "OLLAMA_EXTRACT_MODEL": "qwen3:8b"
+      },
+      "startup_timeout_sec": 20,
+      "tool_timeout_sec": 120,
+      "default_tools_approval_mode": "auto"
+    }
+  }
+}

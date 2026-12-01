@@ -1,0 +1,99 @@
+{
+  "secret": "test-only-peer-secret-that-is-long-enough",
+  "sessionId": "session-wire-v1",
+  "ingestMac": "0fdd0cc99585c4f5714a554eccd0ce661679a29c9fc52779c90f0502b45840c3",
+  "connection": {
+    "revision": "connection-7",
+    "producer": "auto-relay",
+    "consumer": "memory-manager",
+    "project": "memory-manager",
+    "channel": "local://memory-manager",
+    "trustAnchorId": "operator-anchor-1",
+    "secretRef": "operator-approved-secret",
+    "activeAt": "2026-07-27T00:00:00.000Z",
+    "expiresAt": "2026-07-28T00:00:00.000Z",
+    "bundleSchemas": ["memory-manager.learning-evidence-bundle/v1"],
+    "receiptSchemas": ["memory-manager.delivery-receipt/v1"],
+    "capabilityRevision": "extractor-1"
+  },
+  "handshake": {
+    "schema": "memory-manager.peer-handshake/v1",
+    "connectionRevision": "connection-7",
+    "producer": "auto-relay",
+    "consumer": "memory-manager",
+    "project": "memory-manager",
+    "channel": "local://memory-manager",
+    "bundleSchemas": ["memory-manager.learning-evidence-bundle/v1"],
+    "receiptSchemas": ["memory-manager.delivery-receipt/v1"],
+    "nonce": "123e4567-e89b-42d3-a456-426614174000",
+    "sentAt": "2026-07-27T12:00:00.000Z",
+    "mac": "802e272207d6e012bffd5aa9c173cdca9bda140c48d4766f76e50cab52c318bf"
+  },
+  "bundle": {
+    "schema": "memory-manager.learning-evidence-bundle/v1",
+    "bundleId": "6e805f5a834dafcde3ed4d3f0997afc508bc9e00ea7fad0edd41840440371ec9",
+    "producer": "auto-relay",
+    "project": "memory-manager",
+    "terminal": {
+      "disposition": "failure",
+      "occurredAt": "2026-07-27T12:00:00.000Z",
+      "eventId": "terminal-1"
+    },
+    "eventLineage": [
+      {
+        "id": "event-1",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "id": "terminal-1",
+        "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    ],
+    "manifestDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "diffDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "artifacts": [
+      {
+        "id": "summary",
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    ],
+    "observations": [
+      {
+        "id": "observation-1",
+        "kind": "verification",
+        "text": "Validation failed."
+      }
+    ],
+    "counterevidence": [
+      {
+        "id": "review-1",
+        "kind": "review",
+        "text": "Validation failed."
+      }
+    ],
+    "cost": {
+      "inputTokens": 101,
+      "outputTokens": 202
+    },
+    "retention": {
+      "expiresAt": "2027-07-27T12:00:00.000Z"
+    },
+    "payloadDigest": "f2b4ebaff857c6a55d593f7442a4d0dcccfd6df1fe1b4a161e1caa58be4e7849"
+  },
+  "receipt": {
+    "schema": "memory-manager.delivery-receipt/v1",
+    "bundleId": "6e805f5a834dafcde3ed4d3f0997afc508bc9e00ea7fad0edd41840440371ec9",
+    "payloadDigest": "f2b4ebaff857c6a55d593f7442a4d0dcccfd6df1fe1b4a161e1caa58be4e7849",
+    "bundleSchema": "memory-manager.learning-evidence-bundle/v1",
+    "consumer": "memory-manager",
+    "consumerVersion": "0.1.0",
+    "capabilityRevision": "extractor-1",
+    "connectionRevision": "connection-7",
+    "trustAnchorId": "operator-anchor-1",
+    "channel": "local://memory-manager",
+    "receiptGeneration": 1,
+    "ingestedAt": "2026-07-27T12:00:00.000Z",
+    "storageRecordId": "bundle-e668cbd8abfec027180b3238",
+    "receiptMac": "12019bdc669ba85ceccc358926071061397fa083c251529a82764b1fd4165ace"
+  }
+}

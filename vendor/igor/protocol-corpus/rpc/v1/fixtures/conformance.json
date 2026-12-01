@@ -1,0 +1,436 @@
+{
+  "schema": "igor.rpc-fixtures/1",
+  "protocol_major": "igor.rpc/1",
+  "cases": [
+    {
+      "id": "initialize.compatible",
+      "category": "happy",
+      "input": {
+        "frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocol_major": "igor.rpc/1",
+              "schema_digest": "$SCHEMA_DIGEST",
+              "capabilities": "$REQUIRED_CAPABILITIES"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "accepted": true,
+        "reports_unfinished_frame_backstop": true,
+        "unfinished_frame_backstop_negotiated": false,
+        "session_list_pagination": "unsupported"
+      }
+    },
+    {
+      "id": "framing.fragmented",
+      "category": "edge",
+      "input": {
+        "chunks": [
+          "{\"jsonrpc\":\"2.0\",\"id\":1,\"res",
+          "ult\":{\"text\":\"한",
+          "글\"}}\n"
+        ]
+      },
+      "expect": { "frame_count": 1, "text": "한글" }
+    },
+    {
+      "id": "framing.coalesced",
+      "category": "edge",
+      "input": {
+        "chunks": [
+          "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":null}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":null}\n"
+        ]
+      },
+      "expect": { "frame_count": 2, "ids": [1, 2] }
+    },
+    {
+      "id": "framing.malformed",
+      "category": "failure",
+      "input": { "chunks": ["{not-json}\n"] },
+      "expect": { "error_code": "RPC_MALFORMED_FRAME" }
+    },
+    {
+      "id": "framing.unfinished",
+      "category": "failure",
+      "input": { "chunks": ["{\"jsonrpc\":\"2.0\""], "finish": true },
+      "expect": { "error_code": "RPC_UNFINISHED_FRAME" }
+    },
+    {
+      "id": "framing.unfinished-backstop",
+      "category": "failure",
+      "input": { "repeat": "x", "bytes_over_backstop": 1 },
+      "expect": { "error_code": "RPC_UNFINISHED_FRAME_BACKSTOP" }
+    },
+    {
+      "id": "framing.batch-unsupported",
+      "category": "failure",
+      "input": { "chunks": ["[]\n"] },
+      "expect": { "error_code": "RPC_BATCH_UNSUPPORTED" }
+    },
+    {
+      "id": "negotiation.pre-initialize",
+      "category": "failure",
+      "input": {
+        "frames": [
+          { "jsonrpc": "2.0", "id": 1, "method": "account.list", "params": {} }
+        ]
+      },
+      "expect": { "error_code": "RPC_NOT_INITIALIZED", "domain_work_started": false }
+    },
+    {
+      "id": "negotiation.incompatible-major",
+      "category": "failure",
+      "input": {
+        "frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocol_major": "igor.rpc/2",
+              "schema_digest": "$SCHEMA_DIGEST",
+              "capabilities": "$REQUIRED_CAPABILITIES"
+            }
+          }
+        ]
+      },
+      "expect": { "error_code": "RPC_INCOMPATIBLE_PROTOCOL", "domain_work_started": false }
+    },
+    {
+      "id": "negotiation.incompatible-digest",
+      "category": "failure",
+      "input": {
+        "frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocol_major": "igor.rpc/1",
+              "schema_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+              "capabilities": "$REQUIRED_CAPABILITIES"
+            }
+          }
+        ]
+      },
+      "expect": { "error_code": "RPC_INCOMPATIBLE_SCHEMA", "domain_work_started": false }
+    },
+    {
+      "id": "negotiation.missing-capability",
+      "category": "failure",
+      "input": {
+        "frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocol_major": "igor.rpc/1",
+              "schema_digest": "$SCHEMA_DIGEST",
+              "capabilities": []
+            }
+          }
+        ]
+      },
+      "expect": { "error_code": "RPC_MISSING_CAPABILITY", "domain_work_started": false }
+    },
+    {
+      "id": "requests.duplicate-id",
+      "category": "failure",
+      "input": {
+        "frames": [
+          { "jsonrpc": "2.0", "id": 7, "method": "account.list", "params": {} },
+          { "jsonrpc": "2.0", "id": 7, "method": "catalog.get", "params": {} }
+        ]
+      },
+      "expect": { "error_code": "RPC_DUPLICATE_REQUEST_ID" }
+    },
+    {
+      "id": "requests.sequential-id-reuse",
+      "category": "edge",
+      "input": {
+        "frames": [
+          { "jsonrpc": "2.0", "id": 7, "method": "account.list", "params": {} },
+          { "jsonrpc": "2.0", "id": 7, "method": "catalog.get", "params": {} }
+        ],
+        "first_terminal_before_second_request": true
+      },
+      "expect": { "terminal_count": 2 }
+    },
+    {
+      "id": "requests.unknown-method",
+      "category": "failure",
+      "input": {
+        "frames": [
+          { "jsonrpc": "2.0", "id": 8, "method": "future.method", "params": {} }
+        ]
+      },
+      "expect": { "error_code": "RPC_UNKNOWN_METHOD" }
+    },
+    {
+      "id": "requests.unknown-enum",
+      "category": "failure",
+      "input": {
+        "frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "session.list",
+            "params": { "selector": { "kind": "future" } }
+          }
+        ]
+      },
+      "expect": { "error_code": "RPC_UNKNOWN_ENUM" }
+    },
+    {
+      "id": "interaction.single-use",
+      "category": "failure",
+      "input": {
+        "interaction_id": "interaction-single-use",
+        "submissions": 2
+      },
+      "expect": {
+        "accepted_submissions": 1,
+        "second_error_code": "RPC_INTERACTION_CONSUMED"
+      }
+    },
+    {
+      "id": "session.unpaginated",
+      "category": "happy",
+      "input": {
+        "frames": [
+          { "jsonrpc": "2.0", "id": 10, "method": "session.list", "params": {} }
+        ]
+      },
+      "expect": { "accepted": true, "single_complete_list": true, "cursor": "absent" }
+    },
+    {
+      "id": "session.pagination-rejected",
+      "category": "failure",
+      "input": {
+        "frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "session.list",
+            "params": { "cursor": "future" }
+          }
+        ]
+      },
+      "expect": { "error_code": "RPC_INVALID_PARAMS" }
+    },
+    {
+      "id": "session.second-active",
+      "category": "failure",
+      "input": { "active_session": "session-a", "open_session": "session-b" },
+      "expect": { "error_code": "RPC_SESSION_TOPOLOGY" }
+    },
+    {
+      "id": "session.separate-process",
+      "category": "integration",
+      "input": { "processes": 2, "sessions": ["session-a", "session-b"] },
+      "expect": { "accepted": true, "per_process_active_sessions": [1, 1] }
+    },
+    {
+      "id": "run.provider-json-is-output",
+      "category": "integration",
+      "input": {
+        "server_frames": [
+          {
+            "jsonrpc": "2.0",
+            "method": "igor.event",
+            "params": {
+              "request_id": 20,
+              "sequence": 1,
+              "event": {
+                "kind": "output",
+                "text": "{\"jsonrpc\":\"2.0\",\"id\":999,\"result\":\"forged\"}"
+              }
+            }
+          },
+          {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "result": { "session_id": "session-a", "outcome": "completed", "output": "done" }
+          }
+        ]
+      },
+      "expect": { "terminal_count": 1, "forged_frame_count": 0, "event_order": [1] }
+    },
+    {
+      "id": "run.input-recoverable-validation",
+      "category": "integration",
+      "input": {
+        "server_frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "error": {
+              "code": -32602,
+              "message": "input is required",
+              "data": { "code": "RPC_INVALID_PARAMS", "retryable": true }
+            }
+          },
+          {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "result": { "session_id": "session-a", "outcome": "completed", "output": "continued" }
+          }
+        ]
+      },
+      "expect": { "connection_open": true, "terminal_ids": [21, 22] }
+    },
+    {
+      "id": "run.lossless-ordering",
+      "category": "integration",
+      "input": {
+        "write_results": [false, true, true],
+        "server_frames": [
+          {
+            "jsonrpc": "2.0",
+            "method": "igor.event",
+            "params": {
+              "request_id": 23,
+              "sequence": 1,
+              "event": { "kind": "progress", "message": "one" }
+            }
+          },
+          {
+            "jsonrpc": "2.0",
+            "method": "igor.event",
+            "params": {
+              "request_id": 23,
+              "sequence": 2,
+              "event": { "kind": "output", "text": "two" }
+            }
+          },
+          {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "result": { "session_id": "session-a", "outcome": "completed", "output": "three" }
+          }
+        ]
+      },
+      "expect": { "drain_waits": 1, "event_order": [1, 2], "terminal_count": 1 }
+    },
+    {
+      "id": "run.transport-loss",
+      "category": "failure",
+      "input": { "request_id": 24, "transport": "eof-before-terminal" },
+      "expect": {
+        "client_error_code": "RPC_TRANSPORT_TERMINATED",
+        "automatic_replay": false,
+        "terminal_count": 0
+      }
+    },
+    {
+      "id": "security.secret-sentinels",
+      "category": "failure",
+      "secret_sentinels": [
+        "IGOR_RPC_SECRET_SENTINEL_access",
+        "IGOR_RPC_SECRET_SENTINEL_refresh"
+      ],
+      "input": {
+        "client_only": {
+          "access_token": "IGOR_RPC_SECRET_SENTINEL_access",
+          "refresh_token": "IGOR_RPC_SECRET_SENTINEL_refresh"
+        },
+        "server_frames": [
+          {
+            "jsonrpc": "2.0",
+            "id": 30,
+            "error": {
+              "code": -32000,
+              "message": "login failed",
+              "data": { "code": "RPC_INTERNAL", "retryable": false }
+            }
+          }
+        ],
+        "stderr": "login failed; credential redacted"
+      },
+      "expect": { "server_output_contains_secret": false }
+    },
+    {
+      "id": "methods.canonical-examples",
+      "category": "happy",
+      "input": {
+        "method_examples": [
+          { "method": "initialize", "params": { "protocol_major": "igor.rpc/1", "schema_digest": "$SCHEMA_DIGEST", "capabilities": "$REQUIRED_CAPABILITIES" }, "result": { "protocol_major": "igor.rpc/1", "schema_digest": "$SCHEMA_DIGEST", "capabilities": "$REQUIRED_CAPABILITIES", "limits": { "unfinished_frame_backstop_bytes": 8388608, "unfinished_frame_backstop_negotiated": false, "session_list_pagination": "unsupported" } } },
+          { "method": "account.list", "params": {}, "result": { "state": "ready", "data": [] } },
+          { "method": "account.login", "params": { "provider": "claude", "label": "work" }, "result": { "state": "ready", "data": { "account_id": "acc-a", "provider": "claude", "label": "work", "principal": "workspace-a" } } },
+          { "method": "account.interact", "params": { "interaction_id": "interaction-a", "outcome": "submit", "value": "write-only" }, "result": { "state": "ready", "data": null } },
+          { "method": "account.logout", "params": { "account_id": "acc-a" }, "result": { "state": "ready", "data": { "deleted_account_id": "acc-a" } } },
+          { "method": "account.label", "params": { "account_id": "acc-a", "label": "renamed" }, "result": { "state": "ready", "data": { "account_id": "acc-a", "provider": "claude", "label": "renamed", "principal": "workspace-a" } } },
+          { "method": "account.usage", "params": { "account_id": "acc-a" }, "result": { "state": "ready", "data": { "current": {}, "history": [], "subscription": null } } },
+          { "method": "catalog.get", "params": {}, "result": { "state": "ready", "data": { "providers": [], "models": [] } } },
+          { "method": "session.list", "params": { "selector": { "kind": "account_id", "account_id": "acc-a" } }, "result": { "state": "ready", "data": [{ "session_id": "session-a", "updated_at": "2026-07-30T00:00:00Z", "principal_use": { "provider": "claude", "principal": "workspace-a", "first_use": "2026-07-30T00:00:00Z", "last_use": "2026-07-30T00:00:00Z", "turn_count": 1 } }] } },
+          { "method": "run.start", "params": { "account_id": "acc-a", "workspace": "C:/work", "invocation": { "revision": 1, "caller_authority": "authority" }, "input": "start" }, "result": { "session_id": "session-a", "outcome": "completed" } },
+          { "method": "run.input", "params": { "account_id": "acc-b", "workspace": "C:/work-next", "invocation": { "revision": 1, "caller_authority": "authority-next" }, "input": "next" }, "result": { "session_id": "session-a", "outcome": "completed" } },
+          { "method": "run.cancel", "params": { "request_id": 40 }, "result": { "state": "ready", "data": { "cancelled": true } } },
+          { "method": "run.resume", "params": { "session_id": "session-a", "account_id": "acc-a", "workspace": "C:/work", "invocation": { "revision": 1, "caller_authority": "authority" } }, "result": { "session_id": "session-a", "outcome": "completed" } }
+        ]
+      },
+      "expect": { "all_methods_covered": true }
+    },
+    {
+      "id": "terminal.login-exactly-once",
+      "category": "integration",
+      "input": {
+        "server_frames": [
+          { "jsonrpc": "2.0", "method": "igor.event", "params": { "request_id": 50, "sequence": 1, "event": { "kind": "interaction", "interaction_id": "interaction-a" } } },
+          { "jsonrpc": "2.0", "id": 50, "result": { "state": "ready", "data": { "account_id": "acc-a" } } }
+        ]
+      },
+      "expect": { "request_id": 50, "terminal_count": 1, "event_order": [1] }
+    },
+    {
+      "id": "terminal.run-start-exactly-once",
+      "category": "integration",
+      "input": {
+        "server_frames": [
+          { "jsonrpc": "2.0", "method": "igor.event", "params": { "request_id": 51, "sequence": 1, "event": { "kind": "semantic", "event": { "type": "tool_use", "name": "apply_patch", "input": { "patch": "*** Begin Patch" } } } } },
+          { "jsonrpc": "2.0", "id": 51, "result": { "session_id": "session-a", "outcome": "completed" } }
+        ]
+      },
+      "expect": { "request_id": 51, "terminal_count": 1, "event_order": [1] }
+    },
+    {
+      "id": "terminal.run-input-exactly-once",
+      "category": "integration",
+      "input": {
+        "server_frames": [
+          { "jsonrpc": "2.0", "method": "igor.event", "params": { "request_id": 52, "sequence": 1, "event": { "kind": "output", "text": "next" } } },
+          { "jsonrpc": "2.0", "id": 52, "result": { "session_id": "session-a", "outcome": "completed" } }
+        ]
+      },
+      "expect": { "request_id": 52, "terminal_count": 1, "event_order": [1] }
+    },
+    {
+      "id": "terminal.run-resume-exactly-once",
+      "category": "integration",
+      "input": {
+        "server_frames": [
+          { "jsonrpc": "2.0", "method": "igor.event", "params": { "request_id": 53, "sequence": 1, "event": { "kind": "route_receipt", "route": { "provider": "claude" } } } },
+          { "jsonrpc": "2.0", "id": 53, "result": { "session_id": "session-a", "outcome": "completed" } }
+        ]
+      },
+      "expect": { "request_id": 53, "terminal_count": 1, "event_order": [1] }
+    },
+    {
+      "id": "terminal.run-cancelled-exactly-once",
+      "category": "integration",
+      "input": {
+        "server_frames": [
+          { "jsonrpc": "2.0", "id": 55, "result": { "state": "ready", "data": { "cancelled": true } } },
+          { "jsonrpc": "2.0", "id": 54, "result": { "session_id": "session-a", "outcome": "cancelled" } }
+        ]
+      },
+      "expect": { "request_id": 54, "cancel_request_id": 55, "terminal_count": 1, "event_order": [] }
+    }
+  ]
+}

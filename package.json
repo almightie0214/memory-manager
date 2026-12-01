@@ -1,0 +1,73 @@
+{
+  "name": "self-improvement-memory-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for agent self-improvement memories backed by local Ollama embeddings.",
+  "//": "Local-only personal tool: `private` remains the publish guard. `files` and `prepack` make npm pack produce an installable tgz; never use `prepare` because the installer runs `npm ci --omit=dev` without devDependencies.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "self-improvement-memory-mcp": "./dist/index.js",
+    "self-improvement-memory-hook": "./dist/hook.js",
+    "self-improvement-memory-ingest": "./dist/ingest-evidence.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/index.ts",
+    "verify": "node scripts/verify.mjs",
+    "verify:offline": "node scripts/verify-offline.mjs",
+    "igor:sync": "node scripts/sync-igor-rpc.mjs",
+    "igor:sync:corpus": "node scripts/sync-igor-rpc.mjs --corpus-only",
+    "igor:check": "node scripts/sync-igor-rpc.mjs --check",
+    "igor:check:corpus": "node scripts/sync-igor-rpc.mjs --check --corpus-only",
+    "pretest": "npm run build",
+    "test": "node --test --test-reporter=spec \"test/*.test.mjs\"",
+    "prestart": "npm run build",
+    "start": "node dist/index.js",
+    "prestatus": "npm run build",
+    "status": "node dist/status.js",
+    "predrain": "npm run build",
+    "drain": "node dist/drain.js",
+    "preevidence-ingest": "npm run build",
+    "evidence-ingest": "node dist/ingest-evidence.js",
+    "predashboard": "npm run build",
+    "dashboard": "node dist/dashboard.js",
+    "prelabel-export": "npm run build",
+    "label-export": "node dist/label-export.js",
+    "presetup:local-embed": "npm run build",
+    "setup:local-embed": "node dist/setup-local-embed.js",
+    "prereplay-eval": "npm run build",
+    "replay-eval": "node dist/replay.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build",
+    "dist": "npm pack"
+  },
+  "keywords": [
+    "mcp",
+    "ollama",
+    "rag",
+    "obsidian",
+    "self-improvement"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.10",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist/",
+    "hooks/",
+    "integrations/",
+    "vendor/igor/",
+    "README.md",
+    ".env.example"
+  ]
+}

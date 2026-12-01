@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+data/
+data.*/
+*.log
+.relay/
+.memory/
+.context/
+.graphify/

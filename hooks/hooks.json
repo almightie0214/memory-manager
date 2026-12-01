@@ -1,0 +1,72 @@
+{
+  "//": "TEMPLATE. Replace <PLUGIN_DIR> with the absolute path to this plugin's install dir (the installer writes the real path into ~/plugins/self-improvement-memory/hooks/hooks.json automatically). See README > Codex.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<PLUGIN_DIR>/dist/hook.js\" SessionStart codex",
+            "commandWindows": "node \"<PLUGIN_DIR>/dist/hook.js\" SessionStart codex",
+            "timeout": 30,
+            "statusMessage": "Recording session event"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<PLUGIN_DIR>/dist/hook.js\" UserPromptSubmit codex",
+            "commandWindows": "node \"<PLUGIN_DIR>/dist/hook.js\" UserPromptSubmit codex",
+            "timeout": 60,
+            "statusMessage": "Starting memory task"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<PLUGIN_DIR>/dist/hook.js\" PostToolUse codex",
+            "commandWindows": "node \"<PLUGIN_DIR>/dist/hook.js\" PostToolUse codex",
+            "timeout": 60,
+            "statusMessage": "Reviewing tool outcome"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<PLUGIN_DIR>/dist/hook.js\" PreCompact codex",
+            "commandWindows": "node \"<PLUGIN_DIR>/dist/hook.js\" PreCompact codex",
+            "timeout": 60,
+            "statusMessage": "Preserving memory before compaction"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<PLUGIN_DIR>/dist/hook.js\" Stop codex",
+            "commandWindows": "node \"<PLUGIN_DIR>/dist/hook.js\" Stop codex",
+            "timeout": 60,
+            "statusMessage": "Writing self-improvement memory"
+          }
+        ]
+      }
+    ]
+  }
+}
