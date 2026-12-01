@@ -59,7 +59,11 @@ export async function runSuite({ helpers, input }) {
 
   step("R22-T01 pack dry-run includes runnable bins and excludes repository-only content", () => {
     const output = execNpm(["pack", "--dry-run", "--json"], { cwd: root, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
-    const [pack] = JSON.parse(output);
+    // npm <=11 emits an array; npm 12 emits a package-name keyed object.
+    const parsed = JSON.parse(output);
+    const packs = Array.isArray(parsed) ? parsed : Object.values(parsed);
+    assert(packs.length === 1, "Pack must describe exactly one package.");
+    const [pack] = packs;
     const paths = new Set(pack.files.map((file) => file.path));
     const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
@@ -102,6 +106,8 @@ export async function runSuite({ helpers, input }) {
       "r20-t01-candidate-error-kinds.test.mjs",
       "recall-relevance-eval.test.mjs",
       "reject-candidate.test.mjs",
+      "retrieval-eval.test.mjs",
+      "retrieval-hybrid.test.mjs",
       "settings.test.mjs",
       "store-effects.test.mjs",
       "verify-harness.test.mjs"

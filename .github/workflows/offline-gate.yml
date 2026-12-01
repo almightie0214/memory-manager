@@ -5,6 +5,7 @@ name: offline-gate
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -27,3 +28,7 @@ jobs:
           node scripts/check-igor-boundary.mjs
       # verify:offline builds first (tsc), then runs the node:test lane + orchestration steps.
       - run: npm run verify:offline
+      - name: Retrieval Eval Gate
+        run: npm run eval:retrieval
+      - name: Verify npm package contents
+        run: npm pack --dry-run

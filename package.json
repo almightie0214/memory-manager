@@ -14,6 +14,8 @@
     "build": "tsc -p tsconfig.json",
     "dev": "tsx src/index.ts",
     "verify": "node scripts/verify.mjs",
+    "preeval:retrieval": "npm run build",
+    "eval:retrieval": "node scripts/eval-retrieval.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
     "igor:sync": "node scripts/sync-igor-rpc.mjs",
     "igor:sync:corpus": "node scripts/sync-igor-rpc.mjs --corpus-only",

@@ -1,5 +1,7 @@
 # Self Improvement Memory MCP
 
+[![Offline gate](https://github.com/almightie0214/memory-manager/actions/workflows/offline-gate.yml/badge.svg)](https://github.com/almightie0214/memory-manager/actions/workflows/offline-gate.yml)
+
 Local MCP server for an agent memory and self-improvement loop:
 
 1. A harness calls `start_task` when work begins.
@@ -12,6 +14,71 @@ Local MCP server for an agent memory and self-improvement loop:
 This is not limited to failures. It stores preferences, workflows, decisions,
 facts, insights, patterns, project notes, tool notes, user notes, sessions, and
 failures.
+
+## Hybrid retrieval and offline evaluation
+
+`MemoryStore` keeps its public API and owns persistence and locks. Its operation
+modules separate retrieval, records, lifecycle, sessions, events, echo attribution,
+pipeline maintenance, and extraction. JSONL formats and embedding identities stay unchanged.
+
+Dense cosine retrieval is the default. Set `SELF_IMPROVE_RETRIEVAL_MODE` to
+`hybrid-rrf` or `hybrid-rrf-mmr` to enable the zero-dependency retrieval pipeline:
+
+1. Restrict candidates to promoted memories with matching embedding version and
+   dimension, caller filters, and raw cosine at or above `minScore`.
+2. Score eligible memory text with BM25 (`k1=1.2`, `b=0.75`). The NFKC tokenizer
+   retains identifiers, paths and error codes, splits camelCase and snake_case,
+   and adds CJK/Korean bigrams without relying on platform-specific word segmentation.
+3. Fuse the boosted dense ranking and positive lexical matches using equal-weight
+   RRF, `sum(1 / (rrfK + rank))`, with one-based ranks and deterministic ID ties.
+4. Optionally select diverse context with MMR: `lambda * normalizedFusedScore -
+   (1-lambda) * maxSelectedCosine`. The candidate budget bounds reranking work;
+   it is raised to at least the requested result count. Negative similarities
+   contribute no redundancy penalty. Normalization divides by the best fused score.
+
+`SearchResult.score` remains raw cosine and `rankScore` remains cosine × usage
+boost. Hybrid results add `lexicalScore`, `fusedScore`, and `retrievalMode`; MMR
+also adds a step-local `mmrScore`. Hybrid order follows `fusedScore`, while MMR
+returns selection order. Boosts use importance, usefulness and archive flags;
+there is **no time decay**. Lexical matches cannot bypass the cosine relevance gate.
+Repo-knowledge and graph expansion ranking remain unchanged.
+
+Configure RRF smoothing (default 60), MMR relevance weight (0.7), and candidate
+budget (50) through `SELF_IMPROVE_RETRIEVAL_RRF_K`,
+`SELF_IMPROVE_RETRIEVAL_MMR_LAMBDA`, and `SELF_IMPROVE_RETRIEVAL_MMR_CANDIDATES`.
+`store.search(query, { retrievalMode, rrfK, mmrLambda, mmrCandidates })` overrides
+these per call. BM25 is computed over the eligible snapshot; no index or migration
+is persisted. Dense retrieval costs O(ND), lexical scoring scans eligible text,
+and MMR costs O(candidate budget × K × embedding dimension).
+
+Run `npm run eval:retrieval` for a deterministic, network-free gate through the
+real `MemoryStore.search()` path. The [frozen benchmark](test/fixtures/retrieval-benchmark.json)
+contains 24 curated documents and 16 code, semantic, and multilingual queries,
+fixed synthetic vectors, graded relevance judgments and duplicate-cluster labels.
+At K=3, the initial baseline is:
+
+| Mode | Recall@3 | MRR (Top-3) | NDCG@3 | Diversity ↑ | Redundancy ↓ |
+|---|---:|---:|---:|---:|---:|
+| dense | 0.4375 | 0.4167 | 0.3836 | 0.6667 | 0.8783 |
+| hybrid-rrf | 0.8125 | 0.9063 | 0.8853 | 0.7500 | 0.7528 |
+| hybrid-rrf-mmr | 0.8281 | 0.8854 | 0.8320 | 1.0000 | 0.3990 |
+
+Diversity is distinct duplicate clusters / K; redundancy is mean nonnegative
+pairwise cosine. Metrics are macro-averaged across queries. Explicit per-mode
+minimum quality/diversity and maximum redundancy thresholds live in the fixture;
+the gate also requires hybrid relevance to match or exceed dense and MMR to
+improve diversity over hybrid. Thresholds pin this initial baseline with small
+rounding margins; changes require reviewing the corpus and judgments together.
+The original 12 mixed scenarios also have independent thresholds. Four added
+language-only queries must rank their judged answer first in both hybrid modes,
+so ASCII identifiers cannot conceal a multilingual-tokenization regression.
+MMR trades some relevance ordering for broader context on this fixture. These
+controlled vectors test ranking regressions, **not real-world embedding quality**.
+
+The `offline-gate.yml` workflow runs on pushes, pull requests and manual dispatch
+on Linux and Windows, including offline verification, the Retrieval Eval Gate,
+and `npm pack --dry-run` packaging verification. Live Ollama integration remains
+a separate local gate (`npm run verify`).
 
 ## Requirements
 

@@ -1,6 +1,7 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { DEFAULT_LOCAL_EMBED_MODEL, readSettings, resolveDataDir } from "./settings.js";
+import type { RetrievalMode } from "./types.js";
 
 export type AppConfig = {
   dataDir: string;
@@ -14,6 +15,11 @@ export type AppConfig = {
   hookMode: "off" | "raw" | "smart";
   // Q1: minimum cosine a memory must clear to be a search hit (env SELF_IMPROVE_MIN_SCORE).
   minScore: number;
+  // Optional to preserve callers constructing AppConfig directly. Dense remains the default.
+  retrievalMode?: RetrievalMode;
+  retrievalRrfK?: number;
+  retrievalMmrLambda?: number;
+  retrievalMmrCandidates?: number;
   // A4-T08: separate threshold for the repo-knowledge corpus (env SELF_IMPROVE_KNOWLEDGE_MIN_SCORE).
   // Knowledge docs are raw summaries, memories are (now leaner) templated text — one shared minScore let
   // union serving lean toward knowledge. Defaults above minScore so knowledge must clear a higher bar.
@@ -144,6 +150,14 @@ function numEnv(
 
 const isCosine = (value: number): boolean => value >= 0 && value < 1;
 
+function retrievalMode(): RetrievalMode {
+  const value = env("SELF_IMPROVE_RETRIEVAL_MODE");
+  if (!value) return "dense";
+  if (value === "dense" || value === "hybrid-rrf" || value === "hybrid-rrf-mmr") return value;
+  process.stderr.write(`[config] SELF_IMPROVE_RETRIEVAL_MODE="${value}" is invalid; falling back to dense.\n`);
+  return "dense";
+}
+
 export function loadConfig(): AppConfig {
   const dataDir = resolveDataDir();
   // Dashboard-editable overlay (settings.json > env > default) — see settings.ts for scope/precedence.
@@ -169,6 +183,10 @@ export function loadConfig(): AppConfig {
     graphifyDir,
     hookMode: hookMode(),
     minScore: numEnv("SELF_IMPROVE_MIN_SCORE", 0.25, isCosine),
+    retrievalMode: retrievalMode(),
+    retrievalRrfK: numEnv("SELF_IMPROVE_RETRIEVAL_RRF_K", 60, (v) => v > 0),
+    retrievalMmrLambda: numEnv("SELF_IMPROVE_RETRIEVAL_MMR_LAMBDA", 0.7, (v) => v >= 0 && v <= 1),
+    retrievalMmrCandidates: numEnv("SELF_IMPROVE_RETRIEVAL_MMR_CANDIDATES", 50, (v) => Number.isSafeInteger(v) && v >= 1),
     knowledgeMinScore: numEnv("SELF_IMPROVE_KNOWLEDGE_MIN_SCORE", 0.5, isCosine),
     eventLogCap: numEnv("SELF_IMPROVE_EVENT_LOG_CAP", 5000, (v) => v >= 1, { floor: true }),
     echoTtlMs: numEnv("SELF_IMPROVE_ECHO_TTL_MS", 7 * 24 * 60 * 60 * 1000, (v) => v >= 0, { floor: true }),

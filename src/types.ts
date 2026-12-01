@@ -109,12 +109,37 @@ export type FailureMemory = AgentMemory & {
   kind: "failure";
 };
 
+export type RetrievalMode = "dense" | "hybrid-rrf" | "hybrid-rrf-mmr";
+
+export type RetrievalOptions = {
+  retrievalMode?: RetrievalMode;
+  rrfK?: number;
+  mmrLambda?: number;
+  /** Fused candidate budget for MMR, raised to at least limit; defaults to 50. */
+  mmrCandidates?: number;
+};
+
+export type SearchOptions = RetrievalOptions & {
+  limit?: number;
+  project?: string;
+  harness?: string;
+  tags?: string[];
+  kinds?: MemoryKind[];
+  minScore?: number;
+  queryEmbedding?: number[];
+};
+
 export type SearchResult = {
   memory: AgentMemory;
-  // A4-T04: `score` is raw cosine relevance; `rankScore` is score × boostFactor — the value that
-  // actually orders results and is displayed/logged, so the list reads monotonically.
+  // `score` is raw cosine; `rankScore` is score × boostFactor and orders dense results.
+  // Hybrid uses fusedScore; MMR returns greedy selection order (mmrScore is step-local).
   score: number;
   rankScore: number;
+  /** Hybrid telemetry never changes score or the legacy cosine-derived rankScore. */
+  lexicalScore?: number;
+  fusedScore?: number;
+  mmrScore?: number;
+  retrievalMode?: RetrievalMode;
 };
 
 export type GraphNode = {

@@ -1,0 +1,590 @@
+{
+  "version": 1,
+  "description": "Hand-authored code, semantic, CJK/Korean and duplicate scenarios; synthetic fixed vectors isolate ranking from provider/model drift. Not an embedding-quality benchmark.",
+  "k": 3,
+  "minScore": 0.25,
+  "rrfK": 60,
+  "mmrLambda": 0.7,
+  "documents": [
+    {
+      "id": "cache-1",
+      "text": "Cache invalidation removes stale entries after a write",
+      "embedding": [
+        1,
+        0,
+        0,
+        0,
+        0.02
+      ],
+      "cluster": "cache-basics"
+    },
+    {
+      "id": "cache-2",
+      "text": "Cache invalidation removes stale entries following writes",
+      "embedding": [
+        1,
+        0,
+        0,
+        0,
+        0.04
+      ],
+      "cluster": "cache-basics"
+    },
+    {
+      "id": "cache-3",
+      "text": "invalidateCache src/cache.ts cache generation counter prevents stale reads",
+      "embedding": [
+        0.8,
+        0,
+        0,
+        0,
+        0.6
+      ],
+      "cluster": "cache-3"
+    },
+    {
+      "id": "cache-4",
+      "text": "캐시무효화 캐시 복구 generation cache invalidation after reconnect",
+      "embedding": [
+        0.65,
+        0,
+        0,
+        0,
+        -0.76
+      ],
+      "cluster": "cache-4"
+    },
+    {
+      "id": "cache-5",
+      "text": "Cache eviction sizing and memory allocation benchmarks",
+      "embedding": [
+        0.3,
+        0,
+        0,
+        0,
+        0.954
+      ],
+      "cluster": "cache-5"
+    },
+    {
+      "id": "cache-6",
+      "text": "Unrelated typography preview colors",
+      "embedding": [
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "cluster": "cache-6"
+    },
+    {
+      "id": "socket-1",
+      "text": "Connection retry uses bounded exponential backoff",
+      "embedding": [
+        0,
+        1,
+        0,
+        0,
+        0.02
+      ],
+      "cluster": "socket-basics"
+    },
+    {
+      "id": "socket-2",
+      "text": "Connection retries use bounded exponential backoff",
+      "embedding": [
+        0,
+        1,
+        0,
+        0,
+        0.04
+      ],
+      "cluster": "socket-basics"
+    },
+    {
+      "id": "socket-3",
+      "text": "E_CONN_RESET retryConnection src/net/socket.ts connection retry resets sockets",
+      "embedding": [
+        0,
+        0.8,
+        0,
+        0,
+        0.6
+      ],
+      "cluster": "socket-3"
+    },
+    {
+      "id": "socket-4",
+      "text": "连接重试 接続復旧 E_CONN_RESET connection retry preserves idempotency keys",
+      "embedding": [
+        0,
+        0.65,
+        0,
+        0,
+        -0.76
+      ],
+      "cluster": "socket-4"
+    },
+    {
+      "id": "socket-5",
+      "text": "Connection throughput tuning with batch buffers",
+      "embedding": [
+        0,
+        0.3,
+        0,
+        0,
+        0.954
+      ],
+      "cluster": "socket-5"
+    },
+    {
+      "id": "socket-6",
+      "text": "Unrelated invoice rendering alignment",
+      "embedding": [
+        0,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "cluster": "socket-6"
+    },
+    {
+      "id": "store-1",
+      "text": "Atomic persistence flushes data before rename",
+      "embedding": [
+        0,
+        0,
+        1,
+        0,
+        0.02
+      ],
+      "cluster": "store-basics"
+    },
+    {
+      "id": "store-2",
+      "text": "Atomic persistence flushes the data before renaming",
+      "embedding": [
+        0,
+        0,
+        1,
+        0,
+        0.04
+      ],
+      "cluster": "store-basics"
+    },
+    {
+      "id": "store-3",
+      "text": "atomicWrite src/store.ts STORE_LOCK_TIMEOUT atomic persistence lock ownership",
+      "embedding": [
+        0,
+        0,
+        0.8,
+        0,
+        0.6
+      ],
+      "cluster": "store-3"
+    },
+    {
+      "id": "store-4",
+      "text": "원자적저장 잠금복구 STORE_LOCK_TIMEOUT atomic persistence recovery after crash",
+      "embedding": [
+        0,
+        0,
+        0.65,
+        0,
+        -0.76
+      ],
+      "cluster": "store-4"
+    },
+    {
+      "id": "store-5",
+      "text": "Persistence compression ratios and storage quotas",
+      "embedding": [
+        0,
+        0,
+        0.3,
+        0,
+        0.954
+      ],
+      "cluster": "store-5"
+    },
+    {
+      "id": "store-6",
+      "text": "Unrelated animation easing duration",
+      "embedding": [
+        0,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "cluster": "store-6"
+    },
+    {
+      "id": "auth-1",
+      "text": "Token refresh retries only expired access credentials",
+      "embedding": [
+        0,
+        0,
+        0,
+        1,
+        0.02
+      ],
+      "cluster": "auth-basics"
+    },
+    {
+      "id": "auth-2",
+      "text": "Token refresh retries only an expired access credential",
+      "embedding": [
+        0,
+        0,
+        0,
+        1,
+        0.04
+      ],
+      "cluster": "auth-basics"
+    },
+    {
+      "id": "auth-3",
+      "text": "refresh_token auth/refresh.ts HTTP401 token refresh single flight",
+      "embedding": [
+        0,
+        0,
+        0,
+        0.8,
+        0.6
+      ],
+      "cluster": "auth-3"
+    },
+    {
+      "id": "auth-4",
+      "text": "令牌刷新 인증갱신 HTTP401 token refresh rotates credentials atomically",
+      "embedding": [
+        0,
+        0,
+        0,
+        0.65,
+        -0.76
+      ],
+      "cluster": "auth-4"
+    },
+    {
+      "id": "auth-5",
+      "text": "Token analytics counters and billing summaries",
+      "embedding": [
+        0,
+        0,
+        0,
+        0.3,
+        0.954
+      ],
+      "cluster": "auth-5"
+    },
+    {
+      "id": "auth-6",
+      "text": "Unrelated chart legend font",
+      "embedding": [
+        0,
+        0,
+        0,
+        -1,
+        0
+      ],
+      "cluster": "auth-6"
+    }
+  ],
+  "queries": [
+    {
+      "id": "cache-code",
+      "text": "invalidateCache src/cache.ts generation",
+      "embedding": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "cache-3": 3,
+        "cache-4": 2
+      }
+    },
+    {
+      "id": "cache-semantic",
+      "text": "remove stale entries after a write",
+      "embedding": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "cache-1": 3,
+        "cache-2": 1,
+        "cache-3": 2,
+        "cache-4": 1
+      }
+    },
+    {
+      "id": "cache-multilingual",
+      "text": "캐시무효화 복구 generation",
+      "embedding": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "cache-4": 3,
+        "cache-3": 2
+      }
+    },
+    {
+      "id": "socket-code",
+      "text": "E_CONN_RESET retryConnection src/net/socket.ts",
+      "embedding": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "socket-3": 3,
+        "socket-4": 2
+      }
+    },
+    {
+      "id": "socket-semantic",
+      "text": "bounded exponential backoff connection retry",
+      "embedding": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "socket-1": 3,
+        "socket-2": 1,
+        "socket-3": 2,
+        "socket-4": 1
+      }
+    },
+    {
+      "id": "socket-multilingual",
+      "text": "连接重试 接続復旧 E_CONN_RESET",
+      "embedding": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "socket-4": 3,
+        "socket-3": 2
+      }
+    },
+    {
+      "id": "store-code",
+      "text": "atomicWrite src/store.ts STORE_LOCK_TIMEOUT",
+      "embedding": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "relevance": {
+        "store-3": 3,
+        "store-4": 2
+      }
+    },
+    {
+      "id": "store-semantic",
+      "text": "flush data before rename atomic persistence",
+      "embedding": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "relevance": {
+        "store-1": 3,
+        "store-2": 1,
+        "store-3": 2,
+        "store-4": 1
+      }
+    },
+    {
+      "id": "store-multilingual",
+      "text": "원자적저장 잠금복구 STORE_LOCK_TIMEOUT",
+      "embedding": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "relevance": {
+        "store-4": 3,
+        "store-3": 2
+      }
+    },
+    {
+      "id": "auth-code",
+      "text": "refresh_token auth/refresh.ts HTTP401",
+      "embedding": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "relevance": {
+        "auth-3": 3,
+        "auth-4": 2
+      }
+    },
+    {
+      "id": "auth-semantic",
+      "text": "retry expired access credentials token refresh",
+      "embedding": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "relevance": {
+        "auth-1": 3,
+        "auth-2": 1,
+        "auth-3": 2,
+        "auth-4": 1
+      }
+    },
+    {
+      "id": "auth-multilingual",
+      "text": "令牌刷新 인증갱신 HTTP401",
+      "embedding": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "relevance": {
+        "auth-4": 3,
+        "auth-3": 2
+      }
+    },
+    {
+      "id": "cache-multilingual-only",
+      "text": "캐시무효화 복구",
+      "embedding": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "cache-4": 3
+      }
+    },
+    {
+      "id": "socket-multilingual-only",
+      "text": "连接重试 接続復旧",
+      "embedding": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "relevance": {
+        "socket-4": 3
+      }
+    },
+    {
+      "id": "store-multilingual-only",
+      "text": "원자적저장 잠금복구",
+      "embedding": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "relevance": {
+        "store-4": 3
+      }
+    },
+    {
+      "id": "auth-multilingual-only",
+      "text": "令牌刷新 인증갱신",
+      "embedding": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "relevance": {
+        "auth-4": 3
+      }
+    }
+  ],
+  "thresholds": {
+    "dense": {
+      "recall": 0.43,
+      "mrr": 0.41,
+      "ndcg": 0.38,
+      "diversity": 0.66,
+      "redundancy": 0.88
+    },
+    "hybrid-rrf": {
+      "recall": 0.81,
+      "mrr": 0.9,
+      "ndcg": 0.88,
+      "diversity": 0.75,
+      "redundancy": 0.76
+    },
+    "hybrid-rrf-mmr": {
+      "recall": 0.82,
+      "mrr": 0.88,
+      "ndcg": 0.83,
+      "diversity": 0.99,
+      "redundancy": 0.4
+    }
+  },
+  "coreThresholds": {
+    "dense": {
+      "recall": 0.58,
+      "mrr": 0.55,
+      "ndcg": 0.51,
+      "diversity": 0.66,
+      "redundancy": 0.88
+    },
+    "hybrid-rrf": {
+      "recall": 0.75,
+      "mrr": 0.87,
+      "ndcg": 0.84,
+      "diversity": 0.77,
+      "redundancy": 0.76
+    },
+    "hybrid-rrf-mmr": {
+      "recall": 0.77,
+      "mrr": 0.84,
+      "ndcg": 0.77,
+      "diversity": 0.99,
+      "redundancy": 0.43
+    }
+  }
+}
